@@ -1,0 +1,678 @@
+<main>
+  <header class="app-header">
+    <img
+      class="company-logo"
+      src="images/logo.png"
+      alt="CompuClear"
+    >
+
+    <div class="header-title">
+      <h1>SKU Generator</h1>
+      <span>
+        Internal SKU Management
+      </span>
+    </div>
+
+    <button
+      class="server-settings-button"
+      type="button"
+      (click)="openServerSettings()"
+    >
+      Server Settings
+    </button>
+  </header>
+
+  <div class="bar">
+    <div>
+      <label for="createdBy">
+        Your name
+      </label>
+
+      <input
+        id="createdBy"
+        type="text"
+        autocomplete="name"
+        [(ngModel)]="createdBy"
+      >
+    </div>
+  </div>
+
+  <section>
+    <div class="grid">
+      <div>
+        <label for="brand">
+          Brand
+        </label>
+
+        <input
+          id="brand"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="brand"
+        >
+      </div>
+
+      <div>
+        <label for="series">
+          Series
+        </label>
+
+        <input
+          id="series"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="series"
+        >
+      </div>
+
+      <div>
+        <label for="model">
+          Model
+        </label>
+
+        <input
+          id="model"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="model"
+        >
+      </div>
+
+      <div>
+        <label for="opt1">
+          Optional 1
+        </label>
+
+        <input
+          id="opt1"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="opt1"
+        >
+      </div>
+
+      <div>
+        <label for="opt2">
+          Optional 2
+        </label>
+
+        <input
+          id="opt2"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="opt2"
+        >
+      </div>
+
+      <div>
+        <label for="opt3">
+          Optional 3
+        </label>
+
+        <input
+          id="opt3"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="opt3"
+        >
+      </div>
+
+      <div>
+        <label for="opt4">
+          Optional 4
+        </label>
+
+        <input
+          id="opt4"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="opt4"
+        >
+      </div>
+
+      <div>
+        <label for="colour">
+          Colour
+        </label>
+
+        <input
+          id="colour"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="colour"
+        >
+      </div>
+
+      <div>
+        <label for="grade">
+          Grade
+        </label>
+
+        <select
+          id="grade"
+          [(ngModel)]="grade"
+        >
+          <option value="New">
+            New
+          </option>
+
+          <option value="A">
+            A
+          </option>
+
+          <option value="B">
+            B
+          </option>
+
+          <option value="C">
+            C
+          </option>
+
+          <option value="1">
+            Refurb A - 1
+          </option>
+
+          <option value="2">
+            Refurb B - 2
+          </option>
+
+          <option value="3">
+            Refurb C - 3
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="preview">
+      <span>
+        SKU preview
+      </span>
+
+      <div id="pv">
+        {{ skuPreview }}
+      </div>
+    </div>
+
+    <div class="btns">
+      <button
+        class="pri"
+        type="button"
+        (click)="commitSku()"
+        [disabled]="saving"
+      >
+        @if (saving) {
+          Saving...
+        } @else {
+          Commit SKU Entry
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="resetFields()"
+        [disabled]="saving"
+      >
+        Reset Fields
+      </button>
+    </div>
+
+    @if (message) {
+      <div class="status">
+        {{ message }}
+      </div>
+    }
+  </section>
+
+  <section>
+    <div class="tools">
+      <div class="tabs">
+        <button
+          type="button"
+          (click)="showActive()"
+          [attr.aria-pressed]="currentView === 'active'"
+        >
+          Active ({{ activeSkus.length }})
+        </button>
+
+        <button
+          type="button"
+          (click)="showDeleted()"
+          [attr.aria-pressed]="currentView === 'deleted'"
+        >
+          Deleted ({{ deletedSkus.length }})
+        </button>
+      </div>
+
+      <input
+        id="search"
+        type="search"
+        aria-label="Search ledger"
+        placeholder="Search"
+        [(ngModel)]="searchQuery"
+      >
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Identifiers</th>
+            <th>SKU Token</th>
+            <th>Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (loading) {
+            <tr>
+              <td
+                colspan="4"
+                class="empty"
+              >
+                Loading...
+              </td>
+            </tr>
+
+          } @else if (error) {
+            <tr>
+              <td
+                colspan="4"
+                class="empty error"
+              >
+                {{ error }}
+              </td>
+            </tr>
+
+          } @else if (
+            currentView === 'active'
+          ) {
+
+            @for (
+              entry of filteredActiveSkus;
+              track entry.id
+            ) {
+              <tr>
+                <td>
+                  {{ entry.identifiers }}
+
+                  <span class="sub">
+                    Added by
+                    {{ entry.created_by }}
+                  </span>
+                </td>
+
+                <td class="sk">
+                  <div class="skc">
+                    <span>
+                      {{ entry.sku }}
+                    </span>
+
+                    <button
+                      class="ic"
+                      type="button"
+                      title="Copy SKU"
+                      aria-label="Copy SKU"
+                      (click)="copySku(entry.sku)"
+                    >
+                      <svg viewBox="0 0 24 24">
+                        <rect
+                          x="9"
+                          y="9"
+                          width="12"
+                          height="12"
+                          rx="2"
+                        ></rect>
+
+                        <path
+                          d="M5 15V5a2 2 0 0 1 2-2h10"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+
+                <td>
+                  {{
+                    formatDate(
+                      entry.created_at
+                    )
+                  }}
+                </td>
+
+                <td>
+                  <div class="acts">
+                    <button
+                      class="ic del"
+                      type="button"
+                      title="Move to deleted"
+                      aria-label="Move to deleted"
+                      (click)="softDelete(entry)"
+                    >
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M3 6h18"
+                        ></path>
+
+                        <path
+                          d="M8 6V4h8v2"
+                        ></path>
+
+                        <path
+                          d="M6 6l1 14h10l1-14"
+                        ></path>
+
+                        <path
+                          d="M10 11v6"
+                        ></path>
+
+                        <path
+                          d="M14 11v6"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+            } @empty {
+              <tr>
+                <td
+                  colspan="4"
+                  class="empty"
+                >
+                  @if (
+                    searchQuery.trim()
+                  ) {
+                    No matching entries.
+                  } @else {
+                    No active SKU entries.
+                  }
+                </td>
+              </tr>
+            }
+
+          } @else {
+
+            @for (
+              entry of filteredDeletedSkus;
+              track entry.id
+            ) {
+              <tr>
+                <td>
+                  {{ entry.identifiers }}
+
+                  <span class="sub">
+                    Added by
+                    {{ entry.created_by }}
+                  </span>
+
+                  <span class="sub">
+                    Deleted by
+                    {{
+                      entry.deleted_by ||
+                      'Unknown'
+                    }}
+
+                    @if (
+                      entry.deleted_at
+                    ) {
+                      on
+                      {{
+                        formatDate(
+                          entry.deleted_at
+                        )
+                      }}
+                    }
+                  </span>
+                </td>
+
+                <td class="sk">
+                  <div class="skc">
+                    <span>
+                      {{ entry.sku }}
+                    </span>
+
+                    <button
+                      class="ic"
+                      type="button"
+                      title="Copy SKU"
+                      aria-label="Copy SKU"
+                      (click)="copySku(entry.sku)"
+                    >
+                      <svg viewBox="0 0 24 24">
+                        <rect
+                          x="9"
+                          y="9"
+                          width="12"
+                          height="12"
+                          rx="2"
+                        ></rect>
+
+                        <path
+                          d="M5 15V5a2 2 0 0 1 2-2h10"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+
+                <td>
+                  {{
+                    formatDate(
+                      entry.created_at
+                    )
+                  }}
+                </td>
+
+                <td>
+                  <div class="acts">
+                    <button
+                      class="ic"
+                      type="button"
+                      title="Restore to active"
+                      aria-label="Restore to active"
+                      (click)="restore(entry)"
+                    >
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M9 14L4 9l5-5"
+                        ></path>
+
+                        <path
+                          d="M4 9h10a6 6 0 0 1 0 12h-3"
+                        ></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      class="ic del"
+                      type="button"
+                      title="Delete permanently"
+                      aria-label="Delete permanently"
+                      (click)="permanentlyDelete(entry)"
+                    >
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M3 6h18"
+                        ></path>
+
+                        <path
+                          d="M8 6V4h8v2"
+                        ></path>
+
+                        <path
+                          d="M6 6l1 14h10l1-14"
+                        ></path>
+
+                        <path
+                          d="M10 11v6"
+                        ></path>
+
+                        <path
+                          d="M14 11v6"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+            } @empty {
+              <tr>
+                <td
+                  colspan="4"
+                  class="empty"
+                >
+                  @if (
+                    searchQuery.trim()
+                  ) {
+                    No matching entries.
+                  } @else {
+                    Nothing deleted.
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+@if (modalOpen) {
+  <div
+    class="modal-backdrop"
+    (click)="closeModal()"
+  >
+    <div
+      class="modal-box"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="modalTitle"
+      (click)="$event.stopPropagation()"
+    >
+      <h2>
+        {{ modalTitle }}
+      </h2>
+
+      <p>
+        {{ modalMessage }}
+      </p>
+
+      @if (
+        modalType === 'name-required'
+      ) {
+        <div class="modal-name-field">
+          <label for="modalName">
+            Your name
+          </label>
+
+          <input
+            id="modalName"
+            type="text"
+            autocomplete="name"
+            placeholder="Enter your name"
+            [(ngModel)]="namePromptValue"
+            (keyup.enter)="confirmModal()"
+            autofocus
+          >
+        </div>
+      }
+
+      @if (
+        modalType === 'server-settings'
+      ) {
+        <div class="server-settings-form">
+          <label for="serverAddress">
+            Server address
+          </label>
+
+          <input
+            id="serverAddress"
+            type="text"
+            autocomplete="off"
+            placeholder="192.168.1.50:3000"
+            [(ngModel)]="serverAddressInput"
+            (ngModelChange)="serverAddressChanged()"
+          >
+
+          <div class="server-example">
+            For this computer:
+            <strong>
+              http://localhost:3000
+            </strong>
+          </div>
+
+          @if (
+            serverConnectionMessage
+          ) {
+            <div
+              class="server-connection-status"
+              [class.server-status-success]="serverConnectionState === 'success'"
+              [class.server-status-error]="serverConnectionState === 'error'"
+            >
+              {{ serverConnectionMessage }}
+            </div>
+          }
+
+          <div class="modal-actions server-actions">
+            <button
+              type="button"
+              (click)="closeModal()"
+              [disabled]="serverConnectionState === 'testing'"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              (click)="testServerConnection()"
+              [disabled]="
+                serverConnectionState === 'testing' ||
+                !serverAddressInput.trim()
+              "
+            >
+              @if (
+                serverConnectionState === 'testing'
+              ) {
+                Testing...
+              } @else {
+                Test Connection
+              }
+            </button>
+
+            <button
+              class="pri"
+              type="button"
+              (click)="saveServerSettings()"
+              [disabled]="serverConnectionState !== 'success'"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+
+      } @else {
+        <div class="modal-actions">
+          <button
+            type="button"
+            (click)="closeModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            [class.pri]="!modalDanger"
+            [class.danger-button]="modalDanger"
+            (click)="confirmModal()"
+          >
+            {{ modalConfirmText }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

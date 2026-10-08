@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS sku_entries (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    brand VARCHAR(100),
+    series VARCHAR(100),
+    model VARCHAR(100),
+
+    opt1 VARCHAR(100),
+    opt2 VARCHAR(100),
+    opt3 VARCHAR(100),
+    opt4 VARCHAR(100),
+
+    colour VARCHAR(100),
+    grade VARCHAR(50),
+
+    identifiers TEXT NOT NULL,
+    sku VARCHAR(100) NOT NULL,
+
+    created_by VARCHAR(100) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_by VARCHAR(100),
+    deleted_at TIMESTAMPTZ
+);
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON TABLE sku_entries
+TO sku_app;
+
+GRANT USAGE, SELECT
+ON ALL SEQUENCES IN SCHEMA public
+TO sku_app;
